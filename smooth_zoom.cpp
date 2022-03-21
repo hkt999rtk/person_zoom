@@ -30,8 +30,8 @@ object_t obj_move(env_t env, object_t obj, pos_t target)
 {
     clog << "----------- head start ---------" << endl;
     clog << "target: " << target.x << "," << target.y << endl;
-    clog << " obj(p): " << obj.pos.x << "," << obj.pos.y << endl;
-    clog << " obj(v): " << obj.v.x << "," << obj.v.y << endl;
+    clog << "obj(p): " << obj.pos.x << "," << obj.pos.y << endl;
+    clog << "obj(v): " << obj.v.x << "," << obj.v.y << endl;
 
 	// direction toward target
 	vector_t tv;
@@ -106,6 +106,8 @@ SmoothZoom::SmoothZoom(string confName)
     double max_a = reader.GetFloat("env", "max_a", 0.0);
     double max_v = reader.GetFloat("env", "max_v", 0.0);
     double bt = reader.GetFloat("env", "bt", 0.0);
+    avg_w = reader.GetFloat("env", "avg_w", 10.0);
+    box_m = reader.GetFloat("env", "box", 0.1);
 
     clog << "ai_zoom environment" << endl;
     clog << "-  max_a: " << max_a << endl;
@@ -117,7 +119,9 @@ SmoothZoom::SmoothZoom(string confName)
     obj.pos.y = 0;
     obj.v.x = 0;
     obj.v.y = 0;
-    zoomFactor = 1.0;
+
+    zoom_width = 0.0;
+    zoom_height = 0.0;
 }
 
 SmoothZoom::~SmoothZoom()
@@ -137,7 +141,6 @@ void SmoothZoom::reset(int w, int h)
     obj.pos = p;
     width = w;
     height = h;
-    zoomFactor = 0.5;
     zoomCenter = p;
 }
 
@@ -146,8 +149,25 @@ void SmoothZoom::putRect(rect_t r)
     int cx = r.x + r.w / 2;
     int cy = r.y + r.h / 2;
 
-    zoomCenter.x = (zoomCenter.x * 9 + r.x)/10.0;
-    zoomCenter.y = (zoomCenter.y * 9 + r.y)/10.0;
+    // average the center point
+    zoomCenter.x = (zoomCenter.x * avg_w + r.x)/(avg_w+1.0);
+    zoomCenter.y = (zoomCenter.y * avg_w + r.y)/(avg_w+1.0);
+
+    double capture_ratio = (double)width / (double)height;
+    double rect_ratio = (double)r.w / (double)r.h;
+    double w, h;
+
+    if (rect_ratio > capture_ratio) {
+        w = (double)r.w;
+        h = w / capture_ratio;
+    } else {
+        h = (double)r.h;
+        w = h * capture_ratio;
+    }
+    w *= (1.0 + box_m);
+    h *= (1.0 + box_m);
+    zoom_width = (zoom_width * avg_w + w) / (avg_w + 1.0);
+    zoom_height = (zoom_height * avg_w + h) / (avg_w + 1.0);
 }
 
 rect_t SmoothZoom::tick()
@@ -155,18 +175,16 @@ rect_t SmoothZoom::tick()
     rect_t rect;
 
     obj = obj_move(env, obj, zoomCenter);
-    if (zoomFactor <= 1.0) {
-        rect.x = obj.pos.x;
-        rect.y = obj.pos.y;
+    rect.x = obj.pos.x - zoom_width/2;
+    rect.y = obj.pos.y - zoom_height/2;;
 
-        rect.w = (int)(width * zoomFactor);
-        rect.h = (int)(height * zoomFactor);
-        rect.w = (rect.w >> 1) << 1; // make it even
-        rect.h = (rect.h >> 1) << 1; // make it even
-    } else {
-        clog << "error: zoom > 1" << endl;
-        memset(&rect, 0, sizeof(rect));
-    }
+    rect.w = (int)zoom_width;
+    rect.h = (int)zoom_height;
+
+    // make width, height even
+    rect.w = (rect.w >> 1) << 1;
+    rect.h = (rect.h >> 1) << 1;
+    clog << "w: " << rect.w << ", h: " << rect.h << endl;
 
     return rect;
 }

@@ -39,11 +39,15 @@ class SmoothZoom {
     protected:
         env_t env;
         object_t obj;
+        double avg_w;
+        double box_m;
 
         int width; // capture width
         int height; // capture height
-		double zoomFactor;
+
         pos_t zoomCenter;
+        double zoom_width;
+        double zoom_height;
 
     public:
         SmoothZoom(string confName);

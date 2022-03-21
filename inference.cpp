@@ -195,7 +195,7 @@ int NmsProc::callback(BoundingBox &bb)
 	Rect rect(bb.minX-x_offset, bb.minY-y_offset, bb.maxX-bb.minX+1, bb.maxY-bb.minY+1);
 	string className = infEngine->getClassName(bb.classId);
 
-	if (infEngine->getClassName(bb.classId) == "car") {
+	if (infEngine->getClassName(bb.classId) == "person") {
 		rectangle(*pImage, rect, Scalar(180,105,255), 2); // RGB
 	} else {
 		rectangle(*pImage, rect, Scalar(70, 255, 70), 2);

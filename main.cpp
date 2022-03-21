@@ -51,19 +51,33 @@ int main() {
 
 		vector<BoundingBox> vec;
 		im.detect(frame, detected, string("default"), vec);
+
+        bool first = true;
+        BoundingBox bUnion;
         if (vec.size() > 0) {
             for (int i=0; i<vec.size(); i++) {
                 BoundingBox bb = vec[i];
                 if (bb.GetClassId() == 0) { // person
-                    rect_t r;
-                    r.x = bb.minX;
-                    r.y = bb.minY;
-                    r.w = bb.maxX - bb.minX + 1;
-                    r.h = bb.maxY - bb.minY + 1;
-                    sz.putRect(r);
-                    break;
+                    if (first) {
+                        bUnion = bb;
+                        first = false;
+                    } else {
+                        if (bUnion.maxX < bb.maxX) bUnion.maxX = bb.maxX;
+                        if (bUnion.maxY < bb.maxY) bUnion.maxY = bb.maxY;
+                        if (bUnion.minX > bb.minX) bUnion.minX = bb.minX;
+                        if (bUnion.minY > bb.minY)  bUnion.minY = bb.minY;
+                    }
                 }
             }
+        }
+
+        if (!first) { 
+            rect_t rectUnion;
+            rectUnion.x = bUnion.minX;
+            rectUnion.y = bUnion.minY;
+            rectUnion.w = bUnion.maxX - bUnion.minX + 1;
+            rectUnion.h = bUnion.maxY - bUnion.minY + 1;
+            sz.putRect(rectUnion);
         }
         rect_t r = sz.tick();
 
