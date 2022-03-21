@@ -29,9 +29,9 @@ static vector_t vec_normalize(vector_t v)
 object_t obj_move(env_t env, object_t obj, pos_t target)
 {
     clog << "----------- head start ---------" << endl;
-    clog << "target: " << target.x << "," << target.y << endl;
-    clog << "obj(p): " << obj.pos.x << "," << obj.pos.y << endl;
-    clog << "obj(v): " << obj.v.x << "," << obj.v.y << endl;
+    clog << "target: " << target.x << ", " << target.y << endl;
+    clog << "obj(p): " << obj.pos.x << ", " << obj.pos.y << endl;
+    clog << "obj(v): " << obj.v.x << ", " << obj.v.y << endl;
 
 	// direction toward target
 	vector_t tv;
@@ -79,8 +79,8 @@ object_t obj_move(env_t env, object_t obj, pos_t target)
     clog << "force: " << force.x << ", " << force.y << endl;
     clog << "delta: " << delta << endl;
     clog << "env.bd: " << env.bd << endl;
-    clog << "update (x): " << obj.pos.x << ", v:" << new_obj.v.x << endl;
-    clog << "update (y): " << obj.pos.y << ", v:" << new_obj.v.y << endl;
+    clog << "update (x): " << obj.pos.x << ", v: " << new_obj.v.x << endl;
+    clog << "update (y): " << obj.pos.y << ", v: " << new_obj.v.y << endl;
 	new_obj.pos.x = obj.pos.x + new_obj.v.x;
 	new_obj.pos.y = obj.pos.y + new_obj.v.y;
     clog << "result (x): " << new_obj.pos.x << endl;
@@ -180,10 +180,21 @@ rect_t SmoothZoom::tick()
 
     rect.w = (int)zoom_width;
     rect.h = (int)zoom_height;
+    if (rect.w > width)
+        rect.w = width;
+    if (rect.h > height)
+        rect.h = height;
+
+    // check boundary
+    if (rect.x < 0) rect.x = 0;
+    if (rect.y < 0) rect.y = 0;
+    if (rect.x + rect.w > width) rect.x = width - rect.w;
+    if (rect.y + rect.h > height) rect.y = height - rect.h;
 
     // make width, height even
     rect.w = (rect.w >> 1) << 1;
     rect.h = (rect.h >> 1) << 1;
+
     clog << "w: " << rect.w << ", h: " << rect.h << endl;
 
     return rect;

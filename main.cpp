@@ -81,7 +81,18 @@ int main() {
         }
         rect_t r = sz.tick();
 
-        imshow("live", detected);
+        if ((r.w > 0) && (r.h > 0)) {
+            clog << "x: " << r.x << ", y: " << r.y << ", w: " << r.w << ", h: " << r.h << endl;
+            clog << "src_w: " << frame.cols << ", src_h: " << frame.rows << endl;
+            Mat showImg;
+            cv::Rect crop_region(r.x, r.y, r.w, r.h);
+            Mat croppedImg = frame(crop_region);
+            clog << "cropped ! " << croppedImg.cols << ", " << croppedImg.rows << endl;
+            clog << " resize ! " << frame.cols << ", " << frame.rows << endl;
+            resize(croppedImg, showImg, Size(frame.cols, frame.rows), 0, 0, cv::INTER_AREA);
+
+            imshow("live", showImg);
+        }
 
         if (waitKey(1) == 'q') {
             break;
