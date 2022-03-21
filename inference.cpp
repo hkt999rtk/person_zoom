@@ -19,7 +19,7 @@ using namespace cv;
 InferenceManager::InferenceManager(string confName)
 {
 	m_defaultCount = 0;
-	INIReader reader("models.ini");
+	INIReader reader(confName);
 	if (reader.ParseError() < 0) {
         clog << "error: can't load 'models.ini'\n";
 		exit(1);
@@ -47,16 +47,16 @@ InferenceManager::InferenceManager(string confName)
 			continue;
 		}
 
-		MobileNetSSD *ssd = new MobileNetSSD(title, width, height, channels,
+		GeneralOD *od = new GeneralOD(title, width, height, channels,
 			score, iou, *it, words.size(), words);
 		if (isDefault)
-			ssd->setDefault();
+			od->setDefault();
 
 		for_each(post.begin(), post.end(), [](char & c) {
 			c = ::tolower(c);
 		});
-		ssd->setPostProcess(post);
-		add(ssd);
+		od->setPostProcess(post);
+		add(od);
 		clog << "load model: " << *it;
 		if (isDefault) {
 			clog << " (default)";
@@ -127,7 +127,7 @@ string ODInference::getClassName(int classId)
 	return string(kCategoryLabels[classId]);
 }
 
-MobileNetSSD::MobileNetSSD(string title, int iWidth, int iHeight, int iNumCh,
+GeneralOD::GeneralOD(string title, int iWidth, int iHeight, int iNumCh,
 	int score, int iou,
 	string modelName, int numCategory,  vector<string> &labels):
 	ODInference(title, iWidth, iHeight, iNumCh, score, iou, 
