@@ -13,12 +13,14 @@
 #include "INIReader.h"
 #include <boost/algorithm/string.hpp>
 #include "inference.h"
+#include "smooth_zoom.h"
 
 using namespace std;
 using namespace cv;
 
 int main() {
 	InferenceManager im("models.ini");
+    SmoothZoom sz("ai_zoom.ini");
 
     VideoCapture cap(0);
     if (!cap.isOpened()) {
@@ -35,12 +37,24 @@ int main() {
             cout << "Can't receive frame (stream end?). Exiting ...\n";
             break;
         }
+        /*
 		string json;
 		im.detect(frame, detected, string("default"), json);
 		clog << json << endl;
+        */
 
-		//vector<BoundingBox> vec;
-		//im.detect(frame, detected, string("default"), vec);
+		vector<BoundingBox> vec;
+		im.detect(frame, detected, string("default"), vec);
+        if (vec.size() > 0) {
+            for (int i=0; i<vec.size(); i++) {
+                BoundingBox bb = vec[i];
+                if (bb.GetClassId() == 0) { // person
+                    int cx = (bb.minX + bb.maxY)/2;
+                    int cy = (bb.minY + bb.maxY)/2;
+                    printf("cx:%d, cy:%d\n", cx, cy);
+                }
+            }
+        }
 
         imshow("live", detected);
 

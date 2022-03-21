@@ -49,10 +49,10 @@ class ODInference
 		virtual string getClassName(int classId);
 };
 
-class MobileNetSSD : public ODInference
+class GeneralOD : public ODInference
 {
 	public:
-		MobileNetSSD(string title, int iWidth, int iHeight, int iNumCh,
+		GeneralOD(string title, int iWidth, int iHeight, int iNumCh,
 			int score, int iou, string modelName,
 			int numCategory, vector<string> &words);
 };

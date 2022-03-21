@@ -31,6 +31,7 @@ target_sources(person_zoom
   ${CMAKE_CURRENT_LIST_DIR}/util.cpp
   ${CMAKE_CURRENT_LIST_DIR}/nms.h
   ${CMAKE_CURRENT_LIST_DIR}/nms.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/smooth_zoom.cpp
 )
 
 #target_sources(gentest
