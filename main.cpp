@@ -31,11 +31,17 @@ int main() {
     Mat frame;
     Mat detected;
     namedWindow("live", WINDOW_AUTOSIZE);
+    bool reset = false;
     while (true) {
         bool ret = cap.read(frame); // or cap >> frame;
         if (!ret) {
             cout << "Can't receive frame (stream end?). Exiting ...\n";
             break;
+        }
+        if (!reset) {
+            sz.reset(frame.cols, frame.rows);
+            cout << "size:" << frame.cols << "," << frame.rows << endl;
+            reset = true;
         }
         /*
 		string json;
@@ -49,12 +55,17 @@ int main() {
             for (int i=0; i<vec.size(); i++) {
                 BoundingBox bb = vec[i];
                 if (bb.GetClassId() == 0) { // person
-                    int cx = (bb.minX + bb.maxY)/2;
-                    int cy = (bb.minY + bb.maxY)/2;
-                    printf("cx:%d, cy:%d\n", cx, cy);
+                    rect_t r;
+                    r.x = bb.minX;
+                    r.y = bb.minY;
+                    r.w = bb.maxX - bb.minX + 1;
+                    r.h = bb.maxY - bb.minY + 1;
+                    sz.putRect(r);
+                    break;
                 }
             }
         }
+        rect_t r = sz.tick();
 
         imshow("live", detected);
 

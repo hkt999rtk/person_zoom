@@ -25,25 +25,34 @@ typedef struct _object_t {
 	vector_t v;
 } object_t;
 
-#define DIST_ZERO(p) sqrt(p.x * p.x + p.y * p.y)
-#define DIST_2P(p1, p2) sqrt((p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y))
+typedef struct _rect_t {
+    int x;
+    int y;
+    int w;
+    int h;
+} rect_t;
+
 #define MAKE_VEC(v, p1, p2) v.x = p2.x - p1.x; v.y = p2.y - p1.y;
 
 using namespace std;
 class SmoothZoom {
     protected:
         env_t env;
-        pos_t target;
         object_t obj;
+
+        int width; // capture width
+        int height; // capture height
+		double zoomFactor;
+        pos_t zoomCenter;
 
     public:
         SmoothZoom(string confName);
-        SmoothZoom(double a, double v, double bt);
         virtual ~SmoothZoom();
 
-        inline void setTarget(pos_t pos) { target = pos; }
-        void reset(pos_t pos);
-        pos_t tick();
+        inline void setTarget(pos_t pos) { zoomCenter = pos; }
+        void reset(int width, int height);
+        void putRect(rect_t rect);
+        rect_t tick();
 };
 
 #endif
