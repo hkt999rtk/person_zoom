@@ -1,0 +1,30 @@
+#!/bin/sh
+ar -x libruy_allocator.a
+ar -x libruy_apply_multiplier.a
+ar -x libruy_block_map.a
+ar -x libruy_blocking_counter.a
+ar -x libruy_context.a
+ar -x libruy_context_get_ctx.a
+ar -x libruy_cpuinfo.a
+ar -x libruy_ctx.a
+ar -x libruy_denormal.a
+ar -x libruy_frontend.a
+ar -x libruy_have_built_path_for_avx.a
+ar -x libruy_have_built_path_for_avx2_fma.a
+ar -x libruy_have_built_path_for_avx512.a
+ar -x libruy_kernel_arm.a
+ar -x libruy_kernel_avx.a
+ar -x libruy_kernel_avx2_fma.a
+ar -x libruy_kernel_avx512.a
+ar -x libruy_pack_arm.a
+ar -x libruy_pack_avx.a
+ar -x libruy_pack_avx2_fma.a
+ar -x libruy_pack_avx512.a
+ar -x libruy_prepacked_cache.a
+ar -x libruy_prepare_packed_matrices.a
+ar -x libruy_system_aligned_alloc.a
+ar -x libruy_thread_pool.a
+ar -x libruy_trmul.a
+ar -x libruy_tune.a
+ar -x libruy_wait.a
+ar cr libruy.a *.o
