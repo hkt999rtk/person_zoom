@@ -28,10 +28,25 @@ int main() {
         return 1;
     }
 
-    Mat src, frame;
-    Mat detected;
+    Mat src, frame, detected, show;
+    rect_t r;
+
     namedWindow("live", WINDOW_AUTOSIZE);
-    bool reset = false;
+
+    // read the first frame and reset the moving window
+    while (1) {
+    bool ret = cap.read(src);
+        if (!ret) {
+            cout << "Can't receive frame. Exiting ...\n";
+            exit(1);
+        }
+        if (src.cols > 0 && src.rows > 0) 
+            break;
+    }
+    sz.reset(src.cols, src.rows);
+    memset(&r, 0, sizeof(r));
+    cout << "size:" << src.cols << "," << src.rows << endl;
+
     while (true) {
         bool ret = cap.read(src); // or cap >> frame;
         if (!ret) {
@@ -39,11 +54,6 @@ int main() {
             break;
         }
         src.copyTo(frame);
-        if (!reset) {
-            sz.reset(frame.cols, frame.rows);
-            cout << "size:" << frame.cols << "," << frame.rows << endl;
-            reset = true;
-        }
 
 		vector<BoundingBox> vec;
 		im.detect(frame, detected, string("default"), vec);
@@ -75,24 +85,23 @@ int main() {
             rectUnion.h = bUnion.maxY - bUnion.minY + 1;
             sz.putRect(rectUnion);
         }
-        rect_t r = sz.tick();
+        r = sz.tick(); // next step
 
         if ((r.w > 0) && (r.h > 0)) {
-            Mat showImg;
             cv::Rect crop_region(r.x, r.y, r.w, r.h);
             Mat croppedImg = src(crop_region);
 		    rectangle(detected, crop_region, Scalar(70, 255, 70), 2); // RGB
-            resize(croppedImg, showImg, Size(frame.cols, frame.rows), 0, 0, cv::INTER_AREA);
+            resize(croppedImg, show, Size(frame.cols, frame.rows), 0, 0, cv::INTER_AREA);
 
             #if 0
             clog << "x: " << r.x << ", y: " << r.y << ", w: " << r.w << ", h: " << r.h << endl;
             clog << "src_w: " << frame.cols << ", src_h: " << frame.rows << endl;
             clog << "cropped ! " << croppedImg.cols << ", " << croppedImg.rows << endl;
             clog << " resize ! " << frame.cols << ", " << frame.rows << endl;
-            clog << " live: " << showImg.cols << ", " << showImg.rows << endl;
+            clog << " live: " << show.cols << ", " << show.rows << endl;
             #endif
 
-            imshow("live", showImg);
+            imshow("live", show);
             imshow("detected", detected);
         }
 
