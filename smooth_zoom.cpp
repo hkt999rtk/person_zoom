@@ -39,6 +39,8 @@ void SmoothZoom::reset(int w, int h)
     height = h;
     zoom_center_x = w/2;
     zoom_center_y = h/2;
+    zoom_width = width;
+    zoom_height = height;
 }
 
 void SmoothZoom::putRect(rect_t r)
