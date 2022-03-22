@@ -78,20 +78,22 @@ int main() {
         rect_t r = sz.tick();
 
         if ((r.w > 0) && (r.h > 0)) {
-            clog << "x: " << r.x << ", y: " << r.y << ", w: " << r.w << ", h: " << r.h << endl;
-            clog << "src_w: " << frame.cols << ", src_h: " << frame.rows << endl;
             Mat showImg;
             cv::Rect crop_region(r.x, r.y, r.w, r.h);
             Mat croppedImg = src(crop_region);
 		    rectangle(detected, crop_region, Scalar(70, 255, 70), 2); // RGB
-
-            clog << "cropped ! " << croppedImg.cols << ", " << croppedImg.rows << endl;
-            clog << " resize ! " << frame.cols << ", " << frame.rows << endl;
             resize(croppedImg, showImg, Size(frame.cols, frame.rows), 0, 0, cv::INTER_AREA);
 
-            imshow("live", showImg);
+            #if 0
+            clog << "x: " << r.x << ", y: " << r.y << ", w: " << r.w << ", h: " << r.h << endl;
+            clog << "src_w: " << frame.cols << ", src_h: " << frame.rows << endl;
+            clog << "cropped ! " << croppedImg.cols << ", " << croppedImg.rows << endl;
+            clog << " resize ! " << frame.cols << ", " << frame.rows << endl;
             clog << " live: " << showImg.cols << ", " << showImg.rows << endl;
-            imshow("detected", detected);
+            #endif
+
+            imshow("live", showImg);
+            //imshow("detected", detected);
         }
 
         if (waitKey(1) == 'q') {

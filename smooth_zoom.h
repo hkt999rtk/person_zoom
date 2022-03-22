@@ -16,7 +16,7 @@ using namespace std;
 class SmoothZoom {
     protected:
         double avg_w;
-        double box_m;
+        double box_m_512;
 
         int width; // capture width
         int height; // capture height

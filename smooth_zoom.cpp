@@ -14,12 +14,12 @@ SmoothZoom::SmoothZoom(string confName)
         clog << "error: can't load " << confName << endl;
 		exit(1);
     }
-    avg_w = reader.GetFloat("env", "avg_w", 10.0);
-    box_m = reader.GetFloat("env", "box", 0.1);
+    avg_w = reader.GetInteger("env", "avg_w", 10);
+    box_m_512 = reader.GetInteger("env", "box_m_512", 51);
 
     clog << "ai_zoom environment" << endl;
     clog << "-  avg_w: " << avg_w << endl;
-    clog << "-  box_m: " << box_m << endl;
+    clog << "-  box_m: " << box_m_512 << endl;
 
     zoom_width = 0;
     zoom_height = 0;
@@ -49,21 +49,21 @@ void SmoothZoom::putRect(rect_t r)
     zoom_center_x = (zoom_center_x * avg_w + cx)/(avg_w+1.0);
     zoom_center_y = (zoom_center_y * avg_w + cy)/(avg_w+1.0);
 
-    double capture_ratio = (double)width / (double)height;
-    double rect_ratio = (double)r.w / (double)r.h;
-    double w, h;
+    int capture_ratio_512 = 512 * width / height;
+    int rect_ratio_512 = 512 * r.w / r.h;
+    int w, h;
 
-    if (rect_ratio > capture_ratio) {
-        w = (double)r.w;
-        h = w / capture_ratio;
+    if (rect_ratio_512 > capture_ratio_512) {
+        w = r.w;
+        h = 512 * w / capture_ratio_512;
     } else {
-        h = (double)r.h;
-        w = h * capture_ratio;
+        h = r.h;
+        w = h * capture_ratio_512 / 512;
     }
-    w *= (1.0 + box_m);
-    h *= (1.0 + box_m);
-    zoom_width = (zoom_width * avg_w + w) / (avg_w + 1.0);
-    zoom_height = (zoom_height * avg_w + h) / (avg_w + 1.0);
+    w = w * (512 + box_m_512) / 512;
+    h = h * (512 + box_m_512) / 512;
+    zoom_width = (zoom_width * avg_w + w) / (avg_w + 1);
+    zoom_height = (zoom_height * avg_w + h) / (avg_w + 1);
 }
 
 rect_t SmoothZoom::tick()
@@ -90,8 +90,7 @@ rect_t SmoothZoom::tick()
     // make width, height even
     rect.w = (rect.w >> 1) << 1;
     rect.h = (rect.h >> 1) << 1;
-
-    clog << "w: " << rect.w << ", h: " << rect.h << endl;
+    //clog << "w: " << rect.w << ", h: " << rect.h << endl;
 
     return rect;
 }
