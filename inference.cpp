@@ -195,10 +195,12 @@ int NmsProc::callback(BoundingBox &bb)
 	Rect rect(bb.minX-x_offset, bb.minY-y_offset, bb.maxX-bb.minX+1, bb.maxY-bb.minY+1);
 	string className = infEngine->getClassName(bb.classId);
 
+	/* only detect person */
 	if (infEngine->getClassName(bb.classId) == "person") {
 		rectangle(*pImage, rect, Scalar(180,105,255), 2); // RGB
+		addBox(bb);
 	} else {
-		rectangle(*pImage, rect, Scalar(70, 255, 70), 2);
+		//rectangle(*pImage, rect, Scalar(70, 255, 70), 2);
 	}
 
 #if 0
@@ -214,7 +216,6 @@ int NmsProc::callback(BoundingBox &bb)
 		FONT_HERSHEY_SIMPLEX, 1, Scalar(180,105,255), 1.5);
 #endif
 
-	addBox(bb);
 	return 0;
 }
 

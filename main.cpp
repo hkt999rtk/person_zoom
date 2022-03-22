@@ -28,26 +28,22 @@ int main() {
         return 1;
     }
 
-    Mat frame;
+    Mat src, frame;
     Mat detected;
     namedWindow("live", WINDOW_AUTOSIZE);
     bool reset = false;
     while (true) {
-        bool ret = cap.read(frame); // or cap >> frame;
+        bool ret = cap.read(src); // or cap >> frame;
         if (!ret) {
             cout << "Can't receive frame (stream end?). Exiting ...\n";
             break;
         }
+        src.copyTo(frame);
         if (!reset) {
             sz.reset(frame.cols, frame.rows);
             cout << "size:" << frame.cols << "," << frame.rows << endl;
             reset = true;
         }
-        /*
-		string json;
-		im.detect(frame, detected, string("default"), json);
-		clog << json << endl;
-        */
 
 		vector<BoundingBox> vec;
 		im.detect(frame, detected, string("default"), vec);
@@ -86,12 +82,16 @@ int main() {
             clog << "src_w: " << frame.cols << ", src_h: " << frame.rows << endl;
             Mat showImg;
             cv::Rect crop_region(r.x, r.y, r.w, r.h);
-            Mat croppedImg = frame(crop_region);
+            Mat croppedImg = src(crop_region);
+		    rectangle(detected, crop_region, Scalar(70, 255, 70), 2); // RGB
+
             clog << "cropped ! " << croppedImg.cols << ", " << croppedImg.rows << endl;
             clog << " resize ! " << frame.cols << ", " << frame.rows << endl;
             resize(croppedImg, showImg, Size(frame.cols, frame.rows), 0, 0, cv::INTER_AREA);
 
             imshow("live", showImg);
+            clog << " live: " << showImg.cols << ", " << showImg.rows << endl;
+            imshow("detected", detected);
         }
 
         if (waitKey(1) == 'q') {
