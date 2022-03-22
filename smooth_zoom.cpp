@@ -5,7 +5,7 @@
 #include <math.h>
 
 using namespace std;
-
+#define SCALE_UNIT  512
 
 SmoothZoom::SmoothZoom(string confName)
 {
@@ -25,6 +25,7 @@ SmoothZoom::SmoothZoom(string confName)
     zoom_height = 0;
     zoom_center_x = 0;
     zoom_center_y = 0;
+    mode = MODE_MOVE;
 }
 
 SmoothZoom::~SmoothZoom()
@@ -42,26 +43,26 @@ void SmoothZoom::reset(int w, int h)
 
 void SmoothZoom::putRect(rect_t r)
 {
-    int cx = r.x + r.w / 2;
-    int cy = r.y + r.h / 2;
-
-    // average the center point
-    zoom_center_x = (zoom_center_x * avg_w + cx)/(avg_w+1.0);
-    zoom_center_y = (zoom_center_y * avg_w + cy)/(avg_w+1.0);
-
-    int capture_ratio_512 = 512 * width / height;
-    int rect_ratio_512 = 512 * r.w / r.h;
+    int capture_ratio_512 = SCALE_UNIT * width / height;
+    int rect_ratio_512 = SCALE_UNIT * r.w / r.h;
     int w, h;
 
     if (rect_ratio_512 > capture_ratio_512) {
         w = r.w;
-        h = 512 * w / capture_ratio_512;
+        h = SCALE_UNIT * w / capture_ratio_512;
     } else {
         h = r.h;
-        w = h * capture_ratio_512 / 512;
+        w = h * capture_ratio_512 / SCALE_UNIT;
     }
-    w = w * (512 + box_m_512) / 512;
-    h = h * (512 + box_m_512) / 512;
+    w = w * (SCALE_UNIT + box_m_512) / SCALE_UNIT;
+    h = h * (SCALE_UNIT + box_m_512) / SCALE_UNIT;
+
+    int cx = r.x + r.w / 2;
+    int cy = r.y + r.h / 2;
+
+    // average the center point
+    zoom_center_x = (zoom_center_x * avg_w + cx)/(avg_w+1);
+    zoom_center_y = (zoom_center_y * avg_w + cy)/(avg_w+1);
     zoom_width = (zoom_width * avg_w + w) / (avg_w + 1);
     zoom_height = (zoom_height * avg_w + h) / (avg_w + 1);
 }

@@ -12,6 +12,9 @@ typedef struct _rect_t {
 
 #define MAKE_VEC(v, p1, p2) v.x = p2.x - p1.x; v.y = p2.y - p1.y;
 
+#define MODE_MOVE   0
+#define MODE_FREEZE 1
+
 using namespace std;
 class SmoothZoom {
     protected:
@@ -25,6 +28,8 @@ class SmoothZoom {
         int zoom_center_y;
         int zoom_width;
         int zoom_height;
+
+        int mode;
 
     public:
         SmoothZoom(string confName);

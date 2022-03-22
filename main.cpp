@@ -93,7 +93,7 @@ int main() {
             #endif
 
             imshow("live", showImg);
-            //imshow("detected", detected);
+            imshow("detected", detected);
         }
 
         if (waitKey(1) == 'q') {
