@@ -37,15 +37,16 @@ int main() {
     while (1) {
     bool ret = cap.read(src);
         if (!ret) {
-            cout << "Can't receive frame. Exiting ...\n";
+            cout << "Can't receive frame. something wrong ...\n";
             exit(1);
         }
-        if (src.cols > 0 && src.rows > 0) 
+        if (src.cols > 0 && src.rows > 0) {
+            cout << "size:" << src.cols << "," << src.rows << endl;
             break;
+        }
     }
     sz.reset(src.cols, src.rows);
     memset(&r, 0, sizeof(r));
-    cout << "size:" << src.cols << "," << src.rows << endl;
 
     while (true) {
         bool ret = cap.read(src); // or cap >> frame;
