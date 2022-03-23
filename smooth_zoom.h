@@ -15,6 +15,13 @@ typedef struct _rect_t {
 #define MODE_MOVE   0
 #define MODE_FREEZE 1
 
+typedef struct _cr_t {
+    int cx;
+    int cy;
+    int w;
+    int h;
+} cr_t;
+
 using namespace std;
 class SmoothZoom {
     protected:
@@ -24,21 +31,16 @@ class SmoothZoom {
         int width; // capture width
         int height; // capture height
 
-        int zoom_center_x;
-        int zoom_center_y;
-        int zoom_width;
-        int zoom_height;
-
+        cr_t zoom;
         int mode;
 
     public:
         SmoothZoom(string confName);
         virtual ~SmoothZoom();
 
-        inline void setTarget(int x, int y) { zoom_center_x = x; zoom_center_y = y; }
         void reset(int width, int height);
         void putRect(rect_t rect);
-        rect_t tick();
+        rect_t getZoomRect();
 };
 
 #endif

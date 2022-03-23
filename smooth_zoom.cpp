@@ -21,10 +21,7 @@ SmoothZoom::SmoothZoom(string confName)
     clog << "-  avg_w: " << avg_w << endl;
     clog << "-  box_m: " << box_m_512 << endl;
 
-    zoom_width = 0;
-    zoom_height = 0;
-    zoom_center_x = 0;
-    zoom_center_y = 0;
+    memset(&zoom, 0, sizeof(zoom));
     mode = MODE_MOVE;
 }
 
@@ -34,13 +31,12 @@ SmoothZoom::~SmoothZoom()
 
 void SmoothZoom::reset(int w, int h)
 {
-    setTarget(w/2, h/2);
     width = w;
     height = h;
-    zoom_center_x = w/2;
-    zoom_center_y = h/2;
-    zoom_width = width;
-    zoom_height = height;
+    zoom.cx = w/2;
+    zoom.cy = h/2;
+    zoom.w = width;
+    zoom.h = height;
 }
 
 void SmoothZoom::putRect(rect_t r)
@@ -63,21 +59,21 @@ void SmoothZoom::putRect(rect_t r)
     int cy = r.y + r.h / 2;
 
     // average the center point
-    zoom_center_x = (zoom_center_x * avg_w + cx)/(avg_w+1);
-    zoom_center_y = (zoom_center_y * avg_w + cy)/(avg_w+1);
-    zoom_width = (zoom_width * avg_w + w) / (avg_w + 1);
-    zoom_height = (zoom_height * avg_w + h) / (avg_w + 1);
+    zoom.cx = (zoom.cx * avg_w + cx)/(avg_w+1);
+    zoom.cy = (zoom.cy * avg_w + cy)/(avg_w+1);
+    zoom.w = (zoom.w * avg_w + w) / (avg_w + 1);
+    zoom.h = (zoom.h * avg_w + h) / (avg_w + 1);
 }
 
-rect_t SmoothZoom::tick()
+rect_t SmoothZoom::getZoomRect()
 {
     rect_t rect;
 
-    rect.x = zoom_center_x - zoom_width/2;
-    rect.y = zoom_center_y - zoom_height/2;;
+    rect.x = zoom.cx - zoom.w/2;
+    rect.y = zoom.cy - zoom.h/2;;
 
-    rect.w = zoom_width;
-    rect.h = zoom_height;
+    rect.w = zoom.w;
+    rect.h = zoom.h;
     if (rect.w > width)
         rect.w = width;
 

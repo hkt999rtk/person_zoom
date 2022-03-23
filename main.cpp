@@ -18,6 +18,8 @@
 using namespace std;
 using namespace cv;
 
+#define SINGLE_FRAME
+
 int main() {
 	InferenceManager im("models.ini");
     SmoothZoom sz("ai_zoom.ini");
@@ -29,7 +31,6 @@ int main() {
     }
 
     Mat src, frame, detected, show;
-    rect_t r;
 
     namedWindow("live", WINDOW_AUTOSIZE);
 
@@ -46,7 +47,6 @@ int main() {
         }
     }
     sz.reset(src.cols, src.rows);
-    memset(&r, 0, sizeof(r));
 
     while (true) {
         bool ret = cap.read(src); // or cap >> frame;
@@ -57,7 +57,16 @@ int main() {
         src.copyTo(frame);
 
 		vector<BoundingBox> vec;
+#ifdef SINGLE_FRAME
+        // crop frame from source
+        rect_t szr = sz.getZoomRect();
+        cv::Rect crop_region(szr.x, szr.y, szr.w, szr.h);
+        Mat croppedImg = frame(crop_region);
+        resize(croppedImg, show, Size(frame.cols, frame.rows), 0, 0, cv::INTER_AREA);
+		im.detect(croppedImg, detected, string("default"), vec);
+#else
 		im.detect(frame, detected, string("default"), vec);
+#endif
 
         bool first = true;
         BoundingBox bUnion;
@@ -84,14 +93,24 @@ int main() {
             rectUnion.y = bUnion.minY;
             rectUnion.w = bUnion.maxX - bUnion.minX + 1;
             rectUnion.h = bUnion.maxY - bUnion.minY + 1;
+#ifdef SINGLE_FRAME
+            rect_t zr = sz.getZoomRect();
+            rectUnion.x += zr.x;
+            rectUnion.y += zr.y;
             sz.putRect(rectUnion);
+#else
+            sz.putRect(rectUnion);
+#endif
         }
-        r = sz.tick(); // next step
 
+        rect_t r = sz.getZoomRect();
         if ((r.w > 0) && (r.h > 0)) {
             cv::Rect crop_region(r.x, r.y, r.w, r.h);
             Mat croppedImg = src(crop_region);
+#ifdef SINGLE_FRAME
+#else
 		    rectangle(detected, crop_region, Scalar(70, 255, 70), 2); // RGB
+#endif
             resize(croppedImg, show, Size(frame.cols, frame.rows), 0, 0, cv::INTER_AREA);
 
             #if 0
@@ -103,7 +122,7 @@ int main() {
             #endif
 
             imshow("live", show);
-            imshow("detected", detected);
+            //imshow("detected", detected);
         }
 
         if (waitKey(1) == 'q') {
