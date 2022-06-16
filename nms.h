@@ -1,7 +1,6 @@
 #pragma once
 
 #include <vector>
-//#define MAX_CLASSES     (90)
 #define IOU_THRESHOLD   (50)
 
 using namespace std;
